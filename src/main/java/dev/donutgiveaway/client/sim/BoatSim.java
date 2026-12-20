@@ -33,7 +33,7 @@ public final class BoatSim extends Sim {
             Actor a = new Actor(entries.get(i));
             a.x = 0;
             a.y = n <= 10 ? (i + 0.5) / n : rnd.nextDouble();
-            a.tx = (0.9 + 0.3 * a.e.skill) / (0.95 * total);
+            a.tx = (0.95 + 0.1 * a.e.skill) / (1.15 * total);
             racers.add(a);
         }
         leaders.addAll(racers);
@@ -43,10 +43,22 @@ public final class BoatSim extends Sim {
     public void update() {
         if (done) return;
         tick++;
+        double front = 0;
+        for (Actor a : racers) front = Math.max(front, a.x);
         for (Actor a : racers) {
             if (a.x >= 1) continue;
-            double speed = a.tx * (1 + (rnd.nextDouble() - 0.5) * 0.6);
-            if (rnd.nextDouble() < 0.004) speed *= 2.2;
+            // random boosts (ty) and stumbles (score)
+            if (a.ty > 0) a.ty--;
+            else if (rnd.nextDouble() < (a.x < front - 0.1 ? 0.03 : 0.012)) {
+                a.ty = 18 + rnd.nextInt(30);
+                if (rnd.nextDouble() < 0.25) feed(a.e.name + " boosts!");
+            }
+            if (a.score > 0) a.score--;
+            else if (a.x >= front - 0.02 && rnd.nextDouble() < 0.02) a.score = 15 + rnd.nextInt(20);
+            double speed = a.tx * (0.7 + rnd.nextDouble() * 0.6);
+            speed *= 1 + 1.2 * Math.max(0, front - a.x);
+            if (a.ty > 0) speed *= 2.4;
+            if (a.score > 0) speed *= 0.35;
             a.x += speed;
             if (a.x >= 1) {
                 a.x = 1;
@@ -54,7 +66,13 @@ public final class BoatSim extends Sim {
                 feed(a.e.name + " finished #" + finished.size());
             }
         }
-        if (tick % 4 == 0) leaders.sort((p, q) -> Double.compare(q.x, p.x));
+        if (tick % 4 == 0) {
+            Actor before = leaders.get(0);
+            leaders.sort((p, q) -> Double.compare(q.x, p.x));
+            if (leaders.get(0) != before && finished.isEmpty() && tick > 40) {
+                feed(leaders.get(0).e.name + " takes the lead!");
+            }
+        }
         if (stopTimer == 0 && finished.size() >= winners) stopTimer = 36;
         boolean over = (stopTimer > 0 && --stopTimer == 0) || finished.size() == racers.size() || tick >= total + 60;
         if (over) {
@@ -114,6 +132,11 @@ public final class BoatSim extends Sim {
     }
 
     private void drawRacer(GuiGraphics g, Actor a, int px, int py, boolean moving) {
+        if (moving && a.ty > 0) {
+            int fl = tick % 2;
+            g.fill(px - 8 - fl * 2, py + 2, px - 1, py + 5, 0xCCFFB02E);
+            g.fill(px - 5 - fl * 2, py + 3, px - 1, py + 4, 0xFFFFF3B0);
+        }
         switch (theme) {
             case BOAT -> {
                 if (moving) {

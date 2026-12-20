@@ -13,6 +13,8 @@ public final class KothSim extends Sim {
     private final List<Actor> actors = new ArrayList<>();
     private final List<Actor> board = new ArrayList<>();
     private Actor king;
+    private final java.util.Set<Actor> reigned = new java.util.HashSet<>();
+    private int reignLeft;
 
     public KothSim(List<Entry> entries, int seconds, int winners) {
         super(entries, seconds, winners);
@@ -25,15 +27,19 @@ public final class KothSim extends Sim {
         board.addAll(actors);
     }
 
+    /** Picks someone who hasn't been king yet. When everyone has had a turn, the turns start over. */
     private Actor pickKing() {
-        double sum = 0;
-        for (Actor a : actors) sum += a.e.skill * a.e.skill + 0.05;
-        double r = rnd.nextDouble() * sum;
-        for (Actor a : actors) {
-            r -= a.e.skill * a.e.skill + 0.05;
-            if (r <= 0) return a;
+        List<Actor> pool = new ArrayList<>();
+        for (Actor a : actors) if (!reigned.contains(a)) pool.add(a);
+        if (pool.isEmpty()) {
+            reigned.clear();
+            if (king != null) reigned.add(king);
+            for (Actor a : actors) if (!reigned.contains(a)) pool.add(a);
+            if (pool.isEmpty()) pool.addAll(actors);
         }
-        return actors.get(actors.size() - 1);
+        Actor k = pool.get(rnd.nextInt(pool.size()));
+        reigned.add(k);
+        return k;
     }
 
     private void sortBoard() {
@@ -48,10 +54,11 @@ public final class KothSim extends Sim {
         if (done) return;
         tick++;
         if (tick % 20 == 0) {
-            if (king == null || rnd.nextDouble() < 0.3) {
+            if (king == null || --reignLeft <= 0) {
                 Actor k = pickKing();
                 if (k != king) feed(k.e.name + " took the hill");
                 king = k;
+                reignLeft = 2 + rnd.nextInt(3);
             }
             king.score++;
         }
