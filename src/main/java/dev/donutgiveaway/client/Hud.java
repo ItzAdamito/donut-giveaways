@@ -104,12 +104,16 @@ public final class Hud {
         Gfx.rbox(g, bx, by, bw, 5, 0xFF121C28);
         int fill = (int) (bw * frac);
         if (fill > 2) {
-            Gfx.rbox(g, bx, by, fill, 5, Gfx.CYAN_DARK);
-            Gfx.vgrad(g, bx + 1, by + 1, fill - 2, 3, Gfx.CYAN, Gfx.CYAN_DARK);
+            int barTop = urgent ? Gfx.RED : Gfx.CYAN;
+            int barBot = urgent ? 0xFF8A2A2A : Gfx.CYAN_DARK;
+            Gfx.rbox(g, bx, by, fill, 5, barBot);
+            Gfx.vgrad(g, bx + 1, by + 1, fill - 2, 3, barTop, barBot);
             int shine = (int) ((gw.uiTicks * 2) % (fill + 20)) - 10;
             if (shine > 0 && shine < fill - 4) g.fill(bx + shine, by + 1, bx + shine + 4, by + 3, 0x66FFFFFF);
             Gfx.box(g, bx + fill - 2, by + 1, 2, 3, Gfx.WHITE);
         }
+
+        corners(g, x + 2, y + 17, w - 4, h - 19, Gfx.alpha(Gfx.CYAN, 0.35));
 
         // entrants
         long now = System.currentTimeMillis();
@@ -130,6 +134,32 @@ public final class Hud {
             ry += 13;
         }
         if (more > 0) Gfx.right(g, f, "+" + more + " more", x + w - 8, ry + 1, 0xFF6F7C8C);
+    }
+
+    /** Little glowing corner brackets. */
+    static void corners(GuiGraphics g, int x, int y, int w, int h, int color) {
+        int l = 6;
+        g.fill(x, y, x + l, y + 1, color);
+        g.fill(x, y, x + 1, y + l, color);
+        g.fill(x + w - l, y, x + w, y + 1, color);
+        g.fill(x + w - 1, y, x + w, y + l, color);
+        g.fill(x, y + h - 1, x + l, y + h, color);
+        g.fill(x, y + h - l, x + 1, y + h, color);
+        g.fill(x + w - l, y + h - 1, x + w, y + h, color);
+        g.fill(x + w - 1, y + h - l, x + w, y + h, color);
+    }
+
+    private static void sparkles(GuiGraphics g, int cx, int cy, int rw, int rh, int ticks, double a) {
+        for (int i = 0; i < 14; i++) {
+            double ph = (ticks * 0.07 + i * 0.9) % 6.283;
+            double tw = Math.sin(ph);
+            if (tw < 0.3) continue;
+            int px = cx + (int) (Math.cos(i * 2.399) * rw);
+            int py = cy + (int) (Math.sin(i * 2.399) * rh);
+            int c = Gfx.alpha(i % 2 == 0 ? Gfx.GOLD : 0xFFFFFFFF, a * tw);
+            g.fill(px - 1, py, px + 2, py + 1, c);
+            g.fill(px, py - 1, px + 1, py + 2, c);
+        }
     }
 
     private static int mixDark(int c) {
@@ -213,6 +243,15 @@ public final class Hud {
         }
 
         if (gw.sim != null) gw.sim.render(g, f, ax + 1, top, aw - 2, ih);
+        corners(g, ax + 3, top + 2, aw - 6, ih - 5, Gfx.alpha(Gfx.CYAN, 0.4 * a));
+        if (gw.sim != null && gw.phase == Giveaway.Phase.GAME) {
+            int pw = (int) ((aw - 2) * gw.sim.progress());
+            g.fill(ax + 1, ay + ah - 3, ax + aw - 1, ay + ah - 1, Gfx.alpha(0xAA000000, a));
+            if (pw > 0) {
+                g.fill(ax + 1, ay + ah - 3, ax + 1 + pw, ay + ah - 1, Gfx.alpha(Gfx.CYAN, a));
+                g.fill(ax + pw - 1, ay + ah - 3, ax + 1 + pw, ay + ah - 1, Gfx.alpha(Gfx.WHITE, a));
+            }
+        }
         if (gw.sim != null && gw.phase == Giveaway.Phase.GAME) drawFeed(g, f, gw, ax + aw - 5, top + 3, a);
 
         if (gw.phase == Giveaway.Phase.RESULT) {
@@ -274,6 +313,7 @@ public final class Hud {
                     Gfx.alpha(Gfx.GOLD, (0.05 + 0.05 * glow) * a));
         }
 
+        sparkles(g, cx, top + crownH + th / 2, hw / 2 + 26, th / 2 + crownH / 2 + 8, gw.uiTicks, a);
         crown(g, cx, top, crownS, a);
         int ty = top + crownH + 6;
         Gfx.big(g, f, head, cx - hw / 2, ty, scale, Gfx.alpha(Gfx.GOLD, a), Gfx.alpha(0xFF6B4A00, a));

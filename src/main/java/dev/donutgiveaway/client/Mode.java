@@ -7,7 +7,10 @@ import dev.donutgiveaway.client.sim.BombSim;
 import dev.donutgiveaway.client.sim.ChairsSim;
 import dev.donutgiveaway.client.sim.GlassSim;
 import dev.donutgiveaway.client.sim.HideSim;
+import dev.donutgiveaway.client.sim.DodgeSim;
 import dev.donutgiveaway.client.sim.KothSim;
+import dev.donutgiveaway.client.sim.LastPoopSim;
+import dev.donutgiveaway.client.sim.LavaSim;
 import dev.donutgiveaway.client.sim.LightSim;
 import dev.donutgiveaway.client.sim.Sim;
 import dev.donutgiveaway.client.sim.SpleefSim;
@@ -33,7 +36,10 @@ public enum Mode {
     SPLEEF("Spleef", "The floor melts away tile by tile. Don't fall."),
     HORSE("Horse Race", "First horse over the line wins."),
     ELYTRA("Elytra Course", "Glide through the sky. First across wins."),
-    CART("Cart Race", "Race the minecarts. First over the line wins.");
+    CART("Cart Race", "Race the minecarts. First over the line wins."),
+    POOP("Last to Poop", "Hold it as long as you can. The last one to go wins."),
+    DODGE("Dodgeball", "Get hit and you're out. Last one standing wins."),
+    LAVA("Rising Lava", "The floor is lava and it keeps rising. Climb or burn.");
 
     public final String display;
     public final String description;
@@ -61,6 +67,9 @@ public enum Mode {
             case HORSE -> new BoatSim(entries, seconds, winners, BoatSim.Theme.HORSE);
             case ELYTRA -> new BoatSim(entries, seconds, winners, BoatSim.Theme.ELYTRA);
             case CART -> new BoatSim(entries, seconds, winners, BoatSim.Theme.CART);
+            case POOP -> new LastPoopSim(entries, seconds, winners);
+            case DODGE -> new DodgeSim(entries, seconds, winners);
+            case LAVA -> new LavaSim(entries, seconds, winners);
         };
     }
 }

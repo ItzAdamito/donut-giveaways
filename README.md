@@ -10,7 +10,7 @@ announcement that is **off by default**).
   latest entrants with "now / 6s / 1m" times and "+N more".
 - **Control panel** (`/gw`): game mode selector, entry time, game length, max entries (no limit by default),
   prize box, START/STOP, show last winner, winners count, HUD on/off, announce in chat on/off.
-- **16 on-screen games**, each with its own background, a kill feed, and knocked-out players that fall, get flung or vanish. Original six: with pixel characters and name tags: Spin the Wheel, Boat Race, Battle Royale,
+- **19 on-screen games**, each with its own background, a kill feed, and knocked-out players that fall, get flung or vanish. Original six: with pixel characters and name tags: Spin the Wheel, Boat Race, Battle Royale,
   Hide and Seek, Pass the Bomb, King of the Hill. Hundreds of entrants are fine.
 - **Winner banner** with confetti. `/gw winner` shows the last winner again.
 
@@ -66,7 +66,7 @@ same time; use the pills to turn either one off.
 ## Games
 
 Spin the Wheel, Boat Race, Battle Royale, Hide and Seek, Pass the Bomb, King of the Hill, Backrooms,
-Zombie Apocalypse, Red Light Green Light, Glass Bridge, Musical Chairs, Sumo, Spleef, Horse Race, Elytra Course, Cart Race. Races end as soon as the first finisher crosses the line. Click the game name in the
+Zombie Apocalypse, Red Light Green Light, Glass Bridge, Musical Chairs, Sumo, Spleef, Horse Race, Elytra Course, Cart Race, Last to Poop, Dodgeball, Rising Lava. Races end as soon as the first finisher crosses the line. Click the game name in the
 panel to open the picker grid (or use the `<` `>` arrows).
 
 ## Move the HUD
