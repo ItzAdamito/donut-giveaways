@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "donutgiveaways",
+  "version": "${version}",
+  "name": "Donut Giveaways",
+  "description": "Client-side giveaway tool: viewers type !join <username> in chat, then a minigame picks the winner on your screen.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.donutgiveaway.client.GiveawayClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
