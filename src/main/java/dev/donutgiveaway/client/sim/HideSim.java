@@ -97,10 +97,21 @@ public final class HideSim extends EliminationSim {
         Draw.person(g, px, py, seeker, false);
         g.fill(px - 4, py - 9, px + 4, py - 8, 0xFFFF4D4D);
         Draw.tag(g, f, "SEEKER " + seeker.name, px, py - 20, 0xFFFF5C5C);
+        if (tick < 60) Draw.tag(g, f, "Counting... " + (3 - tick / 20), px, py - 31, 0xFFFFD54A);
     }
 
     @Override
     public String status() {
         return alive.size() + " hiders left";
+    }
+
+    @Override
+    protected String verb() {
+        return "was found";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.planks(g, x, y, w, h, a);
     }
 }

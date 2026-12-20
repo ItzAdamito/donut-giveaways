@@ -86,4 +86,14 @@ public final class BombSim extends EliminationSim {
     public String status() {
         return alive.size() + " alive";
     }
+
+    @Override
+    protected String verb() {
+        return "blew up";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.metal(g, x, y, w, h, a);
+    }
 }

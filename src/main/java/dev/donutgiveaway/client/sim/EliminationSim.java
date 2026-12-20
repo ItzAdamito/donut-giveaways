@@ -14,11 +14,33 @@ import java.util.List;
  */
 abstract class EliminationSim extends Sim {
     private static final int TAG_LIMIT = 30;
+    private static final int GHOST_TICKS = 24;
+
+    /** How a knocked-out player leaves the screen. */
+    protected static final int POOF = 0;
+    protected static final int FALL = 1;
+    protected static final int FLING = 2;
+    protected static final int NONE = 3;
+
+    /** A player who was just knocked out, still animating off the screen. */
+    private static final class Ghost {
+        final Actor a;
+        final double x;
+        final double y;
+        int ttl = GHOST_TICKS;
+
+        Ghost(Actor a) {
+            this.a = a;
+            this.x = a.x;
+            this.y = a.y;
+        }
+    }
 
     protected final List<Actor> actors = new ArrayList<>();
     protected final List<Actor> alive = new ArrayList<>();
     protected final List<Actor> out = new ArrayList<>();
     protected final List<Fx> effects = new ArrayList<>();
+    private final List<Ghost> ghosts = new ArrayList<>();
 
     /** Render rectangle, set each frame. */
     protected int ox;
@@ -46,6 +68,16 @@ abstract class EliminationSim extends Sim {
         return false;
     }
 
+    /** POOF, FALL, FLING or NONE. */
+    protected int ghostKind() {
+        return POOF;
+    }
+
+    /** Text for the kill feed: "<name> <verb>". */
+    protected String verb() {
+        return "is out";
+    }
+
     protected void backdrop(GuiGraphics g, Font f) {}
 
     protected void overlay(GuiGraphics g, Font f) {}
@@ -67,6 +99,7 @@ abstract class EliminationSim extends Sim {
             knockOut(pickVictim());
         }
         effects.removeIf(e -> --e.ttl <= 0);
+        ghosts.removeIf(gh -> --gh.ttl <= 0);
         if (alive.size() <= 1 || tick >= total + 40) finishUp();
     }
 
@@ -74,6 +107,8 @@ abstract class EliminationSim extends Sim {
         v.alive = false;
         alive.remove(v);
         out.add(v);
+        ghosts.add(new Ghost(v));
+        feed(v.e.name + " " + verb());
         onOut(v);
     }
 
@@ -142,6 +177,7 @@ abstract class EliminationSim extends Sim {
         cx = x + w / 2;
         cy = y + h / 2;
         radius = Math.min(w, h) / 2 - 6;
+        g.enableScissor(x, y, x + w, y + h);
         backdrop(g, f);
         float t = tick == 0 ? 1f : Giveaway.get().partial();
         int i = 0;
@@ -153,8 +189,30 @@ abstract class EliminationSim extends Sim {
             if (all || i < TAG_LIMIT) Draw.tag(g, f, a.e.name, px, py - 17, 0xFFFFFFFF);
             i++;
         }
+        int kind = ghostKind();
+        if (kind != NONE) {
+            for (Ghost gh : ghosts) {
+                int age = GHOST_TICKS - gh.ttl;
+                int px = X(gh.x);
+                int py = Y(gh.y);
+                if (kind == FALL) {
+                    int drop = Math.min(120, age * age / 4);
+                    Draw.person(g, px, py + drop, gh.a.e, age > 5);
+                } else if (kind == FLING) {
+                    double d = Math.hypot(gh.x, gh.y);
+                    double dx = d > 0 ? gh.x / d : 1;
+                    double dy = d > 0 ? gh.y / d : 0;
+                    int fl = age * 5;
+                    int arc = (int) (Math.sin(Math.min(age, 12) / 12.0 * Math.PI) * 14);
+                    Draw.person(g, px + (int) (dx * fl), py + (int) (dy * fl) - arc, gh.a.e, age > 4);
+                } else if (age < 14) {
+                    Draw.person(g, px, py - age / 2, gh.a.e, true);
+                }
+            }
+        }
         for (Fx e : effects) Draw.drawFx(g, e, X(e.x1), Y(e.y1), X(e.x2), Y(e.y2));
         overlay(g, f);
+        g.disableScissor();
     }
 
     @Override

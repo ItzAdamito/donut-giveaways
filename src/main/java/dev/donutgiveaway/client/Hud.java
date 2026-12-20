@@ -1,5 +1,6 @@
 package dev.donutgiveaway.client;
 
+import dev.donutgiveaway.client.sim.Sim;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -147,6 +148,19 @@ public final class Hud {
         return new int[]{ax, ay, aw, ah};
     }
 
+    private static void drawFeed(GuiGraphics g, Font f, Giveaway gw, int right, int y, double a) {
+        int now = gw.sim.ticks();
+        for (Sim.Feed fd : gw.sim.feedList) {
+            int age = now - fd.tick;
+            if (age > 110) continue;
+            double fade = age < 80 ? 1.0 : Math.max(0, 1 - (age - 80) / 30.0);
+            int w = f.width(fd.text) + 8;
+            Gfx.rbox(g, right - w, y, w, 11, Gfx.alpha(0xCC070B14, a * fade));
+            g.drawString(f, fd.text, right - w + 4, y + 2, Gfx.alpha(0xFFFFFFFF, a * fade), false);
+            y += 12;
+        }
+    }
+
     private static void arena(GuiGraphics g, Font f, Giveaway gw, int sw, int sh) {
         int[] r = arenaRect(sw, sh, gw.cfg);
         if (r == null) return;
@@ -163,11 +177,15 @@ public final class Hud {
 
         // floor
         g.enableScissor(ax + 1, top, ax + aw - 1, ay + ah - 1);
-        for (int ty = 0; ty < ih; ty += 16) {
-            for (int tx = 0; tx < aw; tx += 16) {
-                boolean dark = ((tx / 16) + (ty / 16)) % 2 == 0;
-                g.fill(ax + tx, top + ty, ax + tx + 16, top + ty + 16,
-                        Gfx.alpha(dark ? 0xFF0F1A2A : 0xFF121F31, a));
+        if (gw.sim != null) {
+            gw.sim.floor(g, ax + 1, top, aw - 2, ih, a);
+        } else {
+            for (int ty = 0; ty < ih; ty += 16) {
+                for (int tx = 0; tx < aw; tx += 16) {
+                    boolean dark = ((tx / 16) + (ty / 16)) % 2 == 0;
+                    g.fill(ax + tx, top + ty, ax + tx + 16, top + ty + 16,
+                            Gfx.alpha(dark ? 0xFF0F1A2A : 0xFF121F31, a));
+                }
             }
         }
         g.fillGradient(ax + 1, top, ax + aw - 1, top + 22, Gfx.alpha(0xAA000000, a), 0x00000000);
@@ -195,6 +213,7 @@ public final class Hud {
         }
 
         if (gw.sim != null) gw.sim.render(g, f, ax + 1, top, aw - 2, ih);
+        if (gw.sim != null && gw.phase == Giveaway.Phase.GAME) drawFeed(g, f, gw, ax + aw - 5, top + 3, a);
 
         if (gw.phase == Giveaway.Phase.RESULT) {
             double fade = Gfx.ease(gw.phaseAge / 10.0);

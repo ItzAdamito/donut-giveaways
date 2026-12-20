@@ -48,7 +48,11 @@ public final class KothSim extends Sim {
         if (done) return;
         tick++;
         if (tick % 20 == 0) {
-            if (king == null || rnd.nextDouble() < 0.3) king = pickKing();
+            if (king == null || rnd.nextDouble() < 0.3) {
+                Actor k = pickKing();
+                if (k != king) feed(k.e.name + " took the hill");
+                king = k;
+            }
             king.score++;
         }
         for (Actor a : actors) {
@@ -123,5 +127,10 @@ public final class KothSim extends Sim {
     @Override
     public String status() {
         return king == null ? "taking the hill" : king.e.name + " holds the hill";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.grass(g, x, y, w, h, a);
     }
 }

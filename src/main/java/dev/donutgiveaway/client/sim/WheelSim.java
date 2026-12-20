@@ -96,4 +96,9 @@ public final class WheelSim extends Sim {
     public String status() {
         return ring.size() + " names";
     }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.casino(g, x, y, w, h, a, tick);
+    }
 }

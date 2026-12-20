@@ -88,4 +88,19 @@ public final class GlassSim extends EliminationSim {
     public String status() {
         return alive.size() + " on the bridge";
     }
+
+    @Override
+    protected int ghostKind() {
+        return FALL;
+    }
+
+    @Override
+    protected String verb() {
+        return "fell through";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.voidBg(g, x, y, w, h, a, tick);
+    }
 }

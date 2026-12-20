@@ -84,4 +84,14 @@ public final class LightSim extends EliminationSim {
     public String status() {
         return alive.size() + (green ? " running" : " frozen");
     }
+
+    @Override
+    protected String verb() {
+        return "moved on red";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.sand(g, x, y, w, h, a);
+    }
 }

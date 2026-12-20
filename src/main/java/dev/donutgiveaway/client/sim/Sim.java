@@ -1,6 +1,7 @@
 package dev.donutgiveaway.client.sim;
 
 import dev.donutgiveaway.client.Entry;
+import dev.donutgiveaway.client.Gfx;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -20,6 +21,34 @@ public abstract class Sim {
     protected int tick;
     protected boolean done;
     protected final List<Entry> ranking = new ArrayList<>();
+
+    /** A line in the kill feed ("xNovaa fell"). */
+    public static final class Feed {
+        public final String text;
+        public final int tick;
+
+        Feed(String text, int tick) {
+            this.text = text;
+            this.tick = tick;
+        }
+    }
+
+    /** Newest first. */
+    public final List<Feed> feedList = new ArrayList<>();
+
+    protected void feed(String text) {
+        feedList.add(0, new Feed(text, tick));
+        while (feedList.size() > 6) feedList.remove(feedList.size() - 1);
+    }
+
+    public int ticks() {
+        return tick;
+    }
+
+    /** Draws this game's own background. Called inside a clip rectangle; a is the fade-in opacity. */
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.checker(g, x, y, w, h, 16, 0xFF0F1A2A, 0xFF121F31, a);
+    }
 
     protected Sim(List<Entry> entries, int seconds, int winners) {
         this.entries = entries;

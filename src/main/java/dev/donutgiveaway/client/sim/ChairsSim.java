@@ -70,4 +70,14 @@ public final class ChairsSim extends EliminationSim {
     public String status() {
         return alive.size() + " in the game";
     }
+
+    @Override
+    protected String verb() {
+        return "lost the chair";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.carpet(g, x, y, w, h, a);
+    }
 }

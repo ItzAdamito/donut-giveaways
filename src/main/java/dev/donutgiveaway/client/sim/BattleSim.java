@@ -79,4 +79,14 @@ public final class BattleSim extends EliminationSim {
         Draw.glowRing(g, cx, cy, radius, 0xFFFFFFFF, 0.35);
         Draw.glowRing(g, cx, cy, zr, 0xFFFF4D4D, 0.65 + 0.35 * pulse);
     }
+
+    @Override
+    protected String verb() {
+        return "was eliminated";
+    }
+
+    @Override
+    public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
+        Floors.stone(g, x, y, w, h, a);
+    }
 }

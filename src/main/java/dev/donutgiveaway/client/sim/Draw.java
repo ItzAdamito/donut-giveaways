@@ -66,6 +66,15 @@ final class Draw {
         ring(g, cx, cy, r, Gfx.alpha(color, a));
     }
 
+    /** A filled circle. */
+    static void disc(GuiGraphics g, int cx, int cy, int r, int color) {
+        if (r < 1) return;
+        for (int dy = -r; dy <= r; dy++) {
+            int half = (int) Math.round(Math.sqrt((double) r * r - (double) dy * dy));
+            g.fill(cx - half, cy + dy, cx + half, cy + dy + 1, color);
+        }
+    }
+
     static void drawFx(GuiGraphics g, Fx e, int x1, int y1, int x2, int y2) {
         double life = e.ttl / (double) Math.max(1, e.max);
         if (e.boom) {
