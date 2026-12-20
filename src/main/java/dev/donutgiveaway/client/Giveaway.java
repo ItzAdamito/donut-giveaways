@@ -29,6 +29,8 @@ public final class Giveaway {
     public final Config cfg = Config.get();
     public Phase phase = Phase.IDLE;
     public final LinkedHashMap<String, Entry> entries = new LinkedHashMap<>();
+    /** Twitch accounts that already entered (one entry per account). */
+    private final Set<String> twitchUsers = new java.util.HashSet<>();
     public int entryTicksLeft;
     public int entryTicksTotal;
     public Sim sim;
@@ -50,6 +52,7 @@ public final class Giveaway {
         if (running()) return;
         cfg.save();
         entries.clear();
+        twitchUsers.clear();
         sim = null;
         phase = Phase.ENTRY;
         entryTicksTotal = Math.max(20, cfg.entrySeconds * 20);
@@ -74,20 +77,22 @@ public final class Giveaway {
     /** Called (on the client thread) for each Twitch chat message. "!join name" or just "!join". */
     public void onTwitch(String user, String text) {
         if (!cfg.twitch || phase != Phase.ENTRY || text == null) return;
+        String account = user.toLowerCase(Locale.ROOT);
+        if (twitchUsers.contains(account)) return;
         Matcher m = JOIN.matcher(text);
-        if (m.find()) {
-            enter(m.group(1));
-        } else if (text.trim().equalsIgnoreCase("!join")) {
-            enter(user);
-        }
+        String name = null;
+        if (m.find()) name = m.group(1);
+        else if (text.trim().equalsIgnoreCase("!join")) name = user;
+        if (name != null && enter(name)) twitchUsers.add(account);
     }
 
-    private void enter(String name) {
+    private boolean enter(String name) {
         String key = name.toLowerCase(Locale.ROOT);
-        if (PLACEHOLDERS.contains(key)) return;
-        if (cfg.maxEntries > 0 && entries.size() >= cfg.maxEntries) return;
-        if (entries.containsKey(key)) return;
+        if (PLACEHOLDERS.contains(key)) return false;
+        if (cfg.maxEntries > 0 && entries.size() >= cfg.maxEntries) return false;
+        if (entries.containsKey(key)) return false;
         entries.put(key, new Entry(name));
+        return true;
     }
 
     /** Ticks spent in the current phase (for animations). */

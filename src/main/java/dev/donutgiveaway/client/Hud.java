@@ -9,7 +9,7 @@ import java.util.List;
 
 /** The on-screen overlay: entry panel (top left) and the arena + winner banner (centre). */
 public final class Hud {
-    private static final int PANEL_W = 204;
+    public static final int PANEL_W = 204;
     private static final int ROWS = 8;
     private static final String[] CROWN = {
             "X...X...X",
@@ -40,17 +40,29 @@ public final class Hud {
 
     // ───────────── entry panel ─────────────
 
-    private static void entryPanel(GuiGraphics g, Font f, Giveaway gw) {
-        double in = Gfx.ease((gw.phaseAge + gw.partial()) / 10.0);
-        int w = PANEL_W;
-        int x = 6 - (int) ((1 - in) * (w + 10));
-        int y = 6;
+    public static int entryHeight(int shown, boolean hasMore) {
+        return 78 + shown * 13 + (hasMore ? 12 : 0) + 6;
+    }
 
+    private static void entryPanel(GuiGraphics g, Font f, Giveaway gw) {
+        int sw = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int sh = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        double in = Gfx.ease((gw.phaseAge + gw.partial()) / 10.0);
+        int px = Math.max(0, Math.min(gw.cfg.panelX, sw - PANEL_W));
+        int py = Math.max(0, Math.min(gw.cfg.panelY, sh - 60));
+        int x = px - (int) ((1 - in) * (PANEL_W + px + 10));
+        drawEntry(g, f, gw, x, py, new ArrayList<>(gw.entries.values()), gw.secondsLeft(),
+                gw.entryTicksLeft / (double) Math.max(1, gw.entryTicksTotal));
+    }
+
+    /** Draws the entry panel at (x, y). Also used for the preview in the Move HUD screen. */
+    public static void drawEntry(GuiGraphics g, Font f, Giveaway gw, int x, int y, List<Entry> all,
+                                 int secs, double frac) {
+        int w = PANEL_W;
         List<Entry> latest = new ArrayList<>();
-        List<Entry> all = new ArrayList<>(gw.entries.values());
         for (int i = all.size() - 1; i >= 0 && latest.size() < ROWS; i--) latest.add(all.get(i));
         int more = all.size() - latest.size();
-        int h = 78 + latest.size() * 13 + (more > 0 ? 12 : 0) + 6;
+        int h = entryHeight(latest.size(), more > 0);
 
         Gfx.panel(g, x, y, w, h, 1.0);
 
@@ -66,11 +78,10 @@ public final class Hud {
         Gfx.center(g, f, count, x + w - cw / 2 - 5, y + 4, Gfx.WHITE);
 
         // timer
-        int secs = gw.secondsLeft();
         boolean urgent = secs <= 10;
         int tcol = urgent ? Gfx.mix(Gfx.WHITE, Gfx.RED, Gfx.pulse(gw.uiTicks, 0.5)) : Gfx.WHITE;
         String clock = Gfx.clock(secs);
-        Gfx.big(g, f, clock, x + 8, y + 22, 3f, tcol, 0xAA000000);
+        Gfx.big(g, f, clock, x + 8, y + 21, 2.5f, tcol, 0xAA000000);
 
         // join hint
         int hx = x + 92;
@@ -90,7 +101,6 @@ public final class Hud {
         int bw = w - 16;
         int by = y + 62;
         Gfx.rbox(g, bx, by, bw, 5, 0xFF121C28);
-        double frac = gw.entryTicksLeft / (double) Math.max(1, gw.entryTicksTotal);
         int fill = (int) (bw * frac);
         if (fill > 2) {
             Gfx.rbox(g, bx, by, fill, 5, Gfx.CYAN_DARK);
@@ -127,12 +137,23 @@ public final class Hud {
 
     // ───────────── arena (game + result) ─────────────
 
-    private static void arena(GuiGraphics g, Font f, Giveaway gw, int sw, int sh) {
+    /** {x, y, w, h} of the game arena including the user's offset, or null if the screen is too small. */
+    public static int[] arenaRect(int sw, int sh, Config c) {
         int aw = Math.min(sw - 40, 620);
         int ah = Math.min(sh - 70, aw * 5 / 8);
-        if (aw < 120 || ah < 90) return;
-        int ax = (sw - aw) / 2;
-        int ay = (sh - ah) / 2 + 6;
+        if (aw < 120 || ah < 90) return null;
+        int ax = Math.max(0, Math.min((sw - aw) / 2 + c.arenaDX, sw - aw));
+        int ay = Math.max(0, Math.min((sh - ah) / 2 + 6 + c.arenaDY, sh - ah));
+        return new int[]{ax, ay, aw, ah};
+    }
+
+    private static void arena(GuiGraphics g, Font f, Giveaway gw, int sw, int sh) {
+        int[] r = arenaRect(sw, sh, gw.cfg);
+        if (r == null) return;
+        int ax = r[0];
+        int ay = r[1];
+        int aw = r[2];
+        int ah = r[3];
         double a = Gfx.ease((gw.phaseAge + gw.partial()) / 8.0);
         if (gw.phase == Giveaway.Phase.RESULT) a = 1;
 
@@ -260,8 +281,8 @@ public final class Hud {
     private static void lastWinnerCard(GuiGraphics g, Font f, Giveaway gw, int sw, int sh) {
         int w = 240;
         int h = 130;
-        int x = (sw - w) / 2;
-        int y = (sh - h) / 2;
+        int x = Math.max(0, Math.min((sw - w) / 2 + gw.cfg.arenaDX, sw - w));
+        int y = Math.max(0, Math.min((sh - h) / 2 + gw.cfg.arenaDY, sh - h));
         Gfx.panel(g, x, y, w, h, 1.0);
         Gfx.header(g, x, y, w, 15, 1.0);
         Gfx.shadow(g, f, "LAST WINNER", x + 8, y + 4, 0xFFE2FCFF);

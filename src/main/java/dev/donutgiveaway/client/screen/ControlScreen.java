@@ -5,6 +5,7 @@ import dev.donutgiveaway.client.Gfx;
 import dev.donutgiveaway.client.Giveaway;
 import dev.donutgiveaway.client.Mode;
 import dev.donutgiveaway.client.TwitchChat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -173,6 +174,8 @@ public final class ControlScreen extends Screen {
         arrow(g, mx, my, left + PAD + sw - 18, sy, ">", () -> cfg.mode = Math.floorMod(cfg.mode + 1, n));
         Gfx.bevel(g, left + PAD + 20, sy, sw - 40, 16, 0xFF0F1826, 0xFF05080F, 0xFF2A3E55);
         Gfx.center(g, font, mode.display, left + W / 2, sy + 4, Gfx.WHITE);
+        hits.add(new Hit(left + PAD + 20, sy, sw - 40, 16,
+                () -> Minecraft.getInstance().setScreen(new GamePickerScreen(this))));
         Gfx.text(g, font, mode.description, left + PAD, top + 106, Gfx.GRAY);
 
         // sliders
@@ -239,8 +242,8 @@ public final class ControlScreen extends Screen {
         });
         small(g, mx, my, left + PAD + bw + 4, top + 219, bw, 16, "Winners: " + cfg.winners,
                 () -> cfg.winners = cfg.winners % 10 + 1);
-        small(g, mx, my, left + PAD + 2 * (bw + 4), top + 219, bw, 16, "HUD: " + (cfg.hud ? "on" : "off"),
-                () -> cfg.hud = !cfg.hud);
+        small(g, mx, my, left + PAD + 2 * (bw + 4), top + 219, bw, 16, "Move HUD",
+                () -> Minecraft.getInstance().setScreen(new HudEditScreen(this)));
     }
 
     private void chatsTab(GuiGraphics g, int mx, int my) {

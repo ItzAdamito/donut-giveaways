@@ -54,3 +54,26 @@ Twitch pill on the Giveaway tab). Viewers then type `!join <their minecraft name
 (a plain `!join` uses their Twitch name). It connects read-only as an anonymous Twitch user, so no login or
 token is needed and the mod can never post in your channel. Minecraft chat and Twitch chat can be on at the
 same time; use the pills to turn either one off.
+
+## Easiest way to get the .jar (no installs): GitHub Actions
+
+1. Make a free GitHub account and create a new repository.
+2. Upload everything from this folder (including the hidden `.github` folder) to it.
+3. Open the **Actions** tab, wait for the **build** run to turn green (about 3 minutes).
+4. Open the run, download **donut-giveaways-mod** under Artifacts, unzip it and put the `.jar`
+   (not the `-sources` one) into your `mods` folder next to Fabric API.
+
+## Games
+
+Spin the Wheel, Boat Race, Battle Royale, Hide and Seek, Pass the Bomb, King of the Hill, Backrooms,
+Zombie Apocalypse, Red Light Green Light, Glass Bridge, Musical Chairs. Click the game name in the
+panel to open the picker grid (or use the `<` `>` arrows).
+
+## Move the HUD
+
+On the Giveaway tab press **Move HUD**, drag the entry panel and the game arena where you want them,
+then press Done. Reset puts them back.
+
+## One entry per person
+
+Twitch: each Twitch account can enter once per giveaway, whatever name it types.

@@ -27,6 +27,11 @@ public final class Config {
     public boolean twitch = false;
     /** Also read !join from the Minecraft chat (can be on together with Twitch). */
     public boolean minecraftChat = true;
+    /** HUD positions (set with the Move HUD screen). */
+    public int panelX = 6;
+    public int panelY = 6;
+    public int arenaDX = 0;
+    public int arenaDY = 0;
     public String twitchChannel = "";
 
     private static Path file() {
