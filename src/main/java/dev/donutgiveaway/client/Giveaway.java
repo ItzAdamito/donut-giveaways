@@ -41,6 +41,9 @@ public final class Giveaway {
     public int uiTicks;
     /** Wall-clock time until which the last winner banner is shown while idle. */
     public long showLastUntil;
+    /** Wall-clock time of the latest join (for HUD flashes). */
+    public long lastJoinMs;
+    private Sim.Feed lastFeed;
 
     private Giveaway() {}
 
@@ -57,6 +60,7 @@ public final class Giveaway {
         phase = Phase.ENTRY;
         entryTicksTotal = Math.max(20, cfg.entrySeconds * 20);
         entryTicksLeft = entryTicksTotal;
+        Sounds.started();
         say("Giveaway started! Entries are open for " + cfg.entrySeconds + "s. Viewers type !join <username>.");
     }
 
@@ -92,6 +96,8 @@ public final class Giveaway {
         if (cfg.maxEntries > 0 && entries.size() >= cfg.maxEntries) return false;
         if (entries.containsKey(key)) return false;
         entries.put(key, new Entry(name));
+        lastJoinMs = System.currentTimeMillis();
+        Sounds.join(entries.size());
         return true;
     }
 
@@ -117,6 +123,7 @@ public final class Giveaway {
         switch (phase) {
             case ENTRY -> {
                 if (--entryTicksLeft <= 0) beginGame();
+                else if (entryTicksLeft % 20 == 0 && entryTicksLeft / 20 <= 5) Sounds.countdown(entryTicksLeft / 20);
             }
             case GAME -> {
                 if (sim == null) {
@@ -124,6 +131,9 @@ public final class Giveaway {
                     return;
                 }
                 sim.update();
+                Sim.Feed head = sim.feedList.isEmpty() ? null : sim.feedList.get(0);
+                if (head != null && head != lastFeed) Sounds.feed(head.text, sim.ticks());
+                lastFeed = head;
                 if (sim.isDone()) finishGame();
             }
             case RESULT -> {
@@ -149,6 +159,8 @@ public final class Giveaway {
             return;
         }
         sim = lastMode.create(list, cfg.gameSeconds, cfg.winners);
+        lastFeed = null;
+        Sounds.gameStart();
         phase = Phase.GAME;
     }
 
@@ -163,6 +175,7 @@ public final class Giveaway {
     private void enterResult() {
         phase = Phase.RESULT;
         resultTicks = RESULT_TICKS;
+        Sounds.win();
         String names = String.join(", ", lastWinners);
         say("Winner" + (lastWinners.size() > 1 ? "s" : "") + ": " + names
                 + (cfg.prize.isBlank() ? "" : "  (" + cfg.prize + ")"));

@@ -299,14 +299,33 @@ public final class ControlScreen extends Screen {
         Gfx.section(g, font, "OVERLAY", left + PAD, top + 44);
         small(g, mx, my, left + PAD, top + 55, sw, 16, "HUD overlay: " + (cfg.hud ? "ON" : "off"),
                 () -> cfg.hud = !cfg.hud);
-        Gfx.section(g, font, "WINNERS", left + PAD, top + 78);
-        small(g, mx, my, left + PAD, top + 89, sw, 16, "Number of winners: " + cfg.winners + "  (click to change)",
+        Gfx.section(g, font, "SOUND", left + PAD, top + 78);
+        small(g, mx, my, left + PAD, top + 89, sw, 16, "Sound effects (join, out, winner): " + (cfg.sounds ? "ON" : "off"),
+                () -> {
+                    cfg.sounds = !cfg.sounds;
+                    if (cfg.sounds) dev.donutgiveaway.client.Sounds.win();
+                });
+        Gfx.section(g, font, "TRANSPARENCY", left + PAD, top + 112);
+        small(g, mx, my, left + PAD, top + 123, sw, 16,
+                "HUD opacity: " + (int) Math.round(cfg.hudOpacity * 100) + "%  (click to change)",
+                this::cycleOpacity);
+        Gfx.section(g, font, "WINNERS", left + PAD, top + 146);
+        small(g, mx, my, left + PAD, top + 157, sw, 16, "Number of winners: " + cfg.winners + "  (click to change)",
                 () -> cfg.winners = cfg.winners % 10 + 1);
-        Gfx.text(g, font, "The HUD shows the entry list, the game arena and the winner screen.", left + PAD, top + 114, Gfx.GRAY);
-        Gfx.text(g, font, "Open this panel any time with /gw.", left + PAD, top + 125, Gfx.GRAY);
+        Gfx.text(g, font, "The HUD shows the entry list, the game arena and the winner screen.", left + PAD, top + 182, Gfx.GRAY);
+        Gfx.text(g, font, "Open this panel any time with /gw.", left + PAD, top + 193, Gfx.GRAY);
     }
 
     // ───────────── widgets ─────────────
+
+    private void cycleOpacity() {
+        double[] steps = {1.0, 0.88, 0.72, 0.55, 0.4};
+        int next = 0;
+        for (int i = 0; i < steps.length; i++) {
+            if (cfg.hudOpacity <= steps[i] + 0.01) next = (i + 1) % steps.length;
+        }
+        cfg.hudOpacity = steps[next];
+    }
 
     private void toggleTwitch() {
         cfg.twitch = !cfg.twitch;

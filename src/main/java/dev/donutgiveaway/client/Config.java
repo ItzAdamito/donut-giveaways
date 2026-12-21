@@ -33,6 +33,10 @@ public final class Config {
     public int arenaDX = 0;
     public int arenaDY = 0;
     public String twitchChannel = "";
+    /** Play sound effects for joins, eliminations and the winner. */
+    public boolean sounds = true;
+    /** How solid the HUD panels are (0.35 .. 1). */
+    public double hudOpacity = 0.88;
 
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve("donut-giveaways.json");
@@ -50,6 +54,7 @@ public final class Config {
             if (instance.prize == null) instance.prize = "";
             if (instance.twitchChannel == null) instance.twitchChannel = "";
             instance.winners = Math.max(1, instance.winners);
+            if (instance.hudOpacity < 0.35 || instance.hudOpacity > 1.0) instance.hudOpacity = 0.88;
             instance.mode = Math.floorMod(instance.mode, Mode.values().length);
         }
         return instance;

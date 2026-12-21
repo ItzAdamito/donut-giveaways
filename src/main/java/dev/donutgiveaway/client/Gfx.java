@@ -143,10 +143,15 @@ public final class Gfx {
 
     /** Dark panel with a black outline, a cyan border, drop shadow and a top highlight. a = opacity. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h, double a) {
-        g.fill(x + 3, y + 3, x + w + 3, y + h + 3, alpha(0x66000000, a));
-        g.fill(x, y, x + w, y + h, alpha(0xFF000000, a));
+        panel(g, x, y, w, h, a, 1.0);
+    }
+
+    /** Same, but with a see-through body (opacity 0.35..1) so the game world shows behind the HUD. */
+    public static void panel(GuiGraphics g, int x, int y, int w, int h, double a, double opacity) {
+        g.fill(x + 3, y + 3, x + w + 3, y + h + 3, alpha(0x55000000, a * (0.4 + 0.6 * opacity)));
+        g.fill(x, y, x + w, y + h, alpha(0xFF000000, a * (0.5 + 0.5 * opacity)));
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, alpha(BORDER, a));
-        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, alpha(NAVY, a));
+        g.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, alpha(0xFF101A2C, a * opacity), alpha(0xFF070D18, a * opacity));
         g.fill(x + 2, y + 2, x + w - 2, y + 3, alpha(0x22FFFFFF, a));
     }
 

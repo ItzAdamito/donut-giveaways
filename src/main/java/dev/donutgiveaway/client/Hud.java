@@ -65,7 +65,7 @@ public final class Hud {
         int more = all.size() - latest.size();
         int h = entryHeight(latest.size(), more > 0);
 
-        Gfx.panel(g, x, y, w, h, 1.0);
+        Gfx.panel(g, x, y, w, h, 1.0, gw.cfg.hudOpacity);
 
         // header
         Gfx.header(g, x, y, w, 15, 1.0);
@@ -78,7 +78,9 @@ public final class Hud {
         g.drawString(f, "LIVE", lx + 8, y + 4, 0xFFFFFFFF, true);
         String count = String.valueOf(all.size());
         int cw = Math.max(26, f.width(count) + 12);
-        Gfx.rbox(g, x + w - cw - 5, y + 3, cw, 10, 0xFF0B2F36);
+        long sinceJoin = System.currentTimeMillis() - gw.lastJoinMs;
+        int pillCol = sinceJoin < 500 ? Gfx.mix(0xFF0B2F36, Gfx.CYAN, 1 - sinceJoin / 500.0) : 0xFF0B2F36;
+        Gfx.rbox(g, x + w - cw - 5, y + 3, cw, 10, pillCol);
         Gfx.routline(g, x + w - cw - 5, y + 3, cw, 10, Gfx.CYAN);
         Gfx.center(g, f, count, x + w - cw / 2 - 5, y + 4, Gfx.WHITE);
 
@@ -130,6 +132,7 @@ public final class Hud {
         // entrants
         long now = System.currentTimeMillis();
         int ry = y + 74;
+        g.enableScissor(x + 2, y + 72, x + w - 2, y + h - 2);
         int stripe = 0;
         for (Entry e : latest) {
             long age = now - e.joinedAt;
@@ -140,13 +143,14 @@ public final class Hud {
             Gfx.rbox(g, x + 9, ry + 1, 7, 8, e.body);
             g.fill(x + 11, ry + 3, x + 12, ry + 4, 0xFF10141C);
             g.fill(x + 13, ry + 3, x + 14, ry + 4, 0xFF10141C);
-            Gfx.text(g, f, e.name, x + 22, ry + 1, age < 1200 ? Gfx.WHITE : 0xFFD8E0EA);
+            Gfx.text(g, f, e.name, x + 22 - slide(age), ry + 1, age < 1200 ? Gfx.WHITE : 0xFFD8E0EA);
             long s = age / 1000;
             String ago = s < 3 ? "now" : s < 60 ? s + "s" : (s / 60) + "m";
             Gfx.right(g, f, ago, x + w - 8, ry + 1, s < 3 ? Gfx.CYAN : 0xFF6F7C8C);
             ry += 13;
         }
         if (more > 0) Gfx.right(g, f, "+" + more + " more", x + w - 8, ry + 1, 0xFF6F7C8C);
+        g.disableScissor();
     }
 
     /** Little glowing corner brackets. */
@@ -173,6 +177,12 @@ public final class Hud {
             g.fill(px - 1, py, px + 2, py + 1, c);
             g.fill(px, py - 1, px + 1, py + 2, c);
         }
+    }
+
+    /** New names slide in from the left for the first 350 ms. */
+    private static int slide(long ageMs) {
+        if (ageMs >= 350) return 0;
+        return (int) ((1 - Gfx.ease(ageMs / 350.0)) * 60);
     }
 
     private static int mixDark(int c) {
@@ -214,14 +224,14 @@ public final class Hud {
         double a = Gfx.ease((gw.phaseAge + gw.partial()) / 8.0);
         if (gw.phase == Giveaway.Phase.RESULT) a = 1;
 
-        Gfx.panel(g, ax, ay, aw, ah, a);
+        Gfx.panel(g, ax, ay, aw, ah, a, gw.cfg.hudOpacity);
         int top = ay + 17;
         int ih = ah - 18;
 
         // floor
         g.enableScissor(ax + 1, top, ax + aw - 1, ay + ah - 1);
         if (gw.sim != null) {
-            gw.sim.floor(g, ax + 1, top, aw - 2, ih, a);
+            gw.sim.floor(g, ax + 1, top, aw - 2, ih, a * (0.5 + 0.5 * gw.cfg.hudOpacity));
         } else {
             for (int ty = 0; ty < ih; ty += 16) {
                 for (int tx = 0; tx < aw; tx += 16) {

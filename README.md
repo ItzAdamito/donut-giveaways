@@ -77,3 +77,7 @@ then press Done. Reset puts them back.
 ## One entry per person
 
 Twitch: each Twitch account can enter once per giveaway, whatever name it types.
+
+## Sounds and transparency
+Sound effects (join, countdown, game start, eliminations, finishes, winner) are normal Minecraft sounds played only on your
+client. Turn them off, and change how see-through the HUD is, in `/gw` > HUD tab.
