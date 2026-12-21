@@ -13,6 +13,9 @@ final class Actor {
     double tx;
     double ty;
     double score;
+    /** Velocity (knockback, steering and racing speed). */
+    double vx;
+    double vy;
     boolean alive = true;
 
     Actor(Entry e) {

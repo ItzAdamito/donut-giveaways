@@ -4,7 +4,9 @@ import dev.donutgiveaway.client.Config;
 import dev.donutgiveaway.client.Gfx;
 import dev.donutgiveaway.client.Giveaway;
 import dev.donutgiveaway.client.Mode;
+import dev.donutgiveaway.client.Hud;
 import dev.donutgiveaway.client.TwitchChat;
+import dev.donutgiveaway.client.sim.Floors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -106,6 +108,15 @@ public final class ControlScreen extends Screen {
         super.renderBackground(g, mx, my, delta);
         Gfx.panel(g, left, top, W, H, 1.0);
         Gfx.header(g, left, top, W, 18, 1.0);
+        g.fillGradient(left + 2, top + 19, left + W - 2, top + H - 2, 0x00000000, 0x33000000);
+        Hud.corners(g, left + 4, top + 40, W - 8, H - 44, 0x552FE6E6);
+        if (tab == 0) {
+            int cw = W - PAD * 2 + 8;
+            Gfx.card(g, left + PAD - 4, top + 41, cw, 32);
+            Gfx.card(g, left + PAD - 4, top + 74, cw, 42);
+            Gfx.card(g, left + PAD - 4, top + 117, cw, 30);
+            Gfx.card(g, left + PAD - 4, top + 148, cw, 29);
+        }
     }
 
     @Override
@@ -121,6 +132,12 @@ public final class ControlScreen extends Screen {
         String title = "DONUT GIVEAWAYS";
         int tw = Gfx.bigWidth(font, title, 1.5f);
         Gfx.big(g, font, title, left + (W - tw) / 2, top + 5, 1.5f, 0xFFE2FCFF, 0xFF08323A);
+        Gfx.donut(g, left + (W - tw) / 2 - 15, top + 4, 1);
+        Gfx.donut(g, left + (W + tw) / 2 + 6, top + 4, 1);
+        int sheen = (gw.uiTicks * 2) % (W + 80) - 40;
+        g.enableScissor(left + 2, top + 2, left + W - 2, top + 18);
+        g.fillGradient(left + sheen, top + 2, left + sheen + 14, top + 18, 0x00FFFFFF, 0x22FFFFFF);
+        g.disableScissor();
         boolean closeHover = Gfx.in(mx, my, left + W - 46, top + 2, 44, 16);
         Gfx.shadow(g, font, "Close", left + W - 8 - font.width("Close"), top + 5, closeHover ? Gfx.WHITE : 0xFFBFD8DC);
         hits.add(new Hit(left + W - 46, top + 2, 44, 16, this::onClose));
@@ -156,7 +173,7 @@ public final class ControlScreen extends Screen {
         int sw = W - PAD * 2;
 
         // live chats
-        Gfx.text(g, font, "LIVE CHATS", left + PAD, top + 44, Gfx.CYAN);
+        Gfx.section(g, font, "LIVE CHATS", left + PAD, top + 44);
         int x = left + PAD;
         x += pill(g, mx, my, x, top + 55, "Minecraft", cfg.minecraftChat, () -> cfg.minecraftChat = !cfg.minecraftChat) + 5;
         pill(g, mx, my, x, top + 55, "Twitch", cfg.twitch, this::toggleTwitch);
@@ -166,13 +183,15 @@ public final class ControlScreen extends Screen {
         hits.add(new Hit(left + W - PAD - font.width(setup) - 2, top + 55, font.width(setup) + 4, 14, () -> tab = 1));
 
         // game mode
-        Gfx.text(g, font, "GAME MODE", left + PAD, top + 76, Gfx.CYAN);
+        Gfx.section(g, font, "GAME MODE", left + PAD, top + 76);
         Mode mode = Mode.values()[cfg.mode];
         int n = Mode.values().length;
         int sy = top + 86;
         arrow(g, mx, my, left + PAD, sy, "<", () -> cfg.mode = Math.floorMod(cfg.mode - 1, n));
         arrow(g, mx, my, left + PAD + sw - 18, sy, ">", () -> cfg.mode = Math.floorMod(cfg.mode + 1, n));
         Gfx.bevel(g, left + PAD + 20, sy, sw - 40, 16, 0xFF0F1826, 0xFF05080F, 0xFF2A3E55);
+        Floors.preview(g, cfg.mode, left + PAD + 21, sy + 1, sw - 42, 14, gw.uiTicks);
+        g.fillGradient(left + PAD + 21, sy + 1, left + PAD + sw - 21, sy + 15, 0x88000000, 0xAA000000);
         Gfx.center(g, font, mode.display, left + W / 2, sy + 4, Gfx.WHITE);
         hits.add(new Hit(left + PAD + 20, sy, sw - 40, 16,
                 () -> Minecraft.getInstance().setScreen(new GamePickerScreen(this))));
@@ -193,13 +212,13 @@ public final class ControlScreen extends Screen {
             g.fill(sx, ty, sx + colW(), ty + 3, 0xFF000000);
             g.fill(sx + 1, ty + 1, sx + colW() - 1, ty + 2, 0xFF2A3A4C);
             int fillW = (int) (sliderValue(i) * (colW() - 5));
-            g.fill(sx + 1, ty + 1, sx + 1 + fillW, ty + 2, Gfx.CYAN_DARK);
+            g.fillGradient(sx + 1, ty, sx + 1 + fillW, ty + 3, Gfx.CYAN, Gfx.CYAN_DARK);
             boolean hot = drag == i || Gfx.in(mx, my, sx, ty - 7, colW(), 16);
             Gfx.bevel(g, sx + fillW, ty - 5, 5, 12, hot ? 0xFFFFFFFF : Gfx.CYAN, 0xFFFFFFFF, 0xFF0E7C8A);
         }
 
         // prize (edit box sits at top+158)
-        Gfx.text(g, font, "PRIZE", left + PAD, top + 148, Gfx.CYAN);
+        Gfx.section(g, font, "PRIZE", left + PAD, top + 148);
 
         // hint
         if (gw.running()) {
@@ -224,7 +243,12 @@ public final class ControlScreen extends Screen {
         g.fill(left + PAD + shine, by, left + PAD + shine + 12, by + 22, 0x2AFFFFFF);
         g.disableScissor();
         String label = running ? "STOP GIVEAWAY" : "START GIVEAWAY";
-        Gfx.center(g, font, label, left + W / 2, by + 7, running ? 0xFFFFFFFF : 0xFF04161C);
+        float ls = 1.25f;
+        int lw = Gfx.bigWidth(font, label, ls);
+        Gfx.big(g, font, label, left + W / 2 - lw / 2, by + 6, ls, running ? 0xFFFFFFFF : 0xFF04161C,
+                running ? 0x66000000 : 0x5590F4F8);
+        Gfx.donut(g, left + W / 2 - lw / 2 - 14, by + 6, 1);
+        Gfx.donut(g, left + W / 2 + lw / 2 + 5, by + 6, 1);
         hits.add(new Hit(left + PAD, by, sw, 22, () -> {
             if (gw.running()) {
                 gw.stop();
@@ -248,12 +272,12 @@ public final class ControlScreen extends Screen {
 
     private void chatsTab(GuiGraphics g, int mx, int my) {
         int sw = W - PAD * 2;
-        Gfx.text(g, font, "MINECRAFT CHAT", left + PAD, top + 44, Gfx.CYAN);
+        Gfx.section(g, font, "MINECRAFT CHAT", left + PAD, top + 44);
         small(g, mx, my, left + PAD, top + 55, sw, 16,
                 "Read !join from Minecraft chat: " + (cfg.minecraftChat ? "ON" : "off"),
                 () -> cfg.minecraftChat = !cfg.minecraftChat);
 
-        Gfx.text(g, font, "TWITCH CHAT", left + PAD, top + 78, Gfx.CYAN);
+        Gfx.section(g, font, "TWITCH CHAT", left + PAD, top + 78);
         small(g, mx, my, left + PAD + 202, top + 89, sw - 202, 16, "Twitch: " + (cfg.twitch ? "ON" : "off"),
                 this::toggleTwitch);
         String st = cfg.twitch ? TwitchChat.status() : "off";
@@ -263,7 +287,7 @@ public final class ControlScreen extends Screen {
         Gfx.text(g, font, "Read-only and anonymous: no login, it can never post in your chat.", left + PAD, top + 124, Gfx.GRAY);
         Gfx.text(g, font, "Viewers type !join <their minecraft name> in your Twitch chat.", left + PAD, top + 135, Gfx.GRAY);
 
-        Gfx.text(g, font, "ANNOUNCE", left + PAD, top + 156, Gfx.CYAN);
+        Gfx.section(g, font, "ANNOUNCE", left + PAD, top + 156);
         small(g, mx, my, left + PAD, top + 167, sw, 16,
                 "Announce winner in public Minecraft chat: " + (cfg.announce ? "ON" : "off"),
                 () -> cfg.announce = !cfg.announce);
@@ -272,10 +296,10 @@ public final class ControlScreen extends Screen {
 
     private void hudTab(GuiGraphics g, int mx, int my) {
         int sw = W - PAD * 2;
-        Gfx.text(g, font, "OVERLAY", left + PAD, top + 44, Gfx.CYAN);
+        Gfx.section(g, font, "OVERLAY", left + PAD, top + 44);
         small(g, mx, my, left + PAD, top + 55, sw, 16, "HUD overlay: " + (cfg.hud ? "ON" : "off"),
                 () -> cfg.hud = !cfg.hud);
-        Gfx.text(g, font, "WINNERS", left + PAD, top + 78, Gfx.CYAN);
+        Gfx.section(g, font, "WINNERS", left + PAD, top + 78);
         small(g, mx, my, left + PAD, top + 89, sw, 16, "Number of winners: " + cfg.winners + "  (click to change)",
                 () -> cfg.winners = cfg.winners % 10 + 1);
         Gfx.text(g, font, "The HUD shows the entry list, the game arena and the winner screen.", left + PAD, top + 114, Gfx.GRAY);

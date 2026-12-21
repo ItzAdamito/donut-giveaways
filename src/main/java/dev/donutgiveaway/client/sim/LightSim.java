@@ -94,4 +94,9 @@ public final class LightSim extends EliminationSim {
     public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
         Floors.sand(g, x, y, w, h, a);
     }
+
+    @Override
+    protected boolean separates() {
+        return false;
+    }
 }

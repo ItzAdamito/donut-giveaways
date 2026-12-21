@@ -103,4 +103,9 @@ public final class GlassSim extends EliminationSim {
     public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
         Floors.voidBg(g, x, y, w, h, a, tick);
     }
+
+    @Override
+    protected boolean separates() {
+        return false;
+    }
 }

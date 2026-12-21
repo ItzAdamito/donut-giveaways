@@ -70,8 +70,12 @@ public final class Hud {
         // header
         Gfx.header(g, x, y, w, 15, 1.0);
         boolean blink = Gfx.pulse(gw.uiTicks, 0.35) > 0.35;
-        Gfx.rbox(g, x + 6, y + 5, 5, 5, blink ? Gfx.RED : 0xFF7A2E2E);
-        Gfx.shadow(g, f, "GIVEAWAY", x + 16, y + 4, 0xFFE2FCFF);
+        Gfx.donut(g, x + 5, y + 4, 1);
+        Gfx.shadow(g, f, "GIVEAWAY", x + 17, y + 4, 0xFFE2FCFF);
+        int lx = x + 17 + f.width("GIVEAWAY") + 6;
+        Gfx.rbox(g, lx, y + 3, f.width("LIVE") + 10, 10, blink ? 0xFFB23030 : 0xFF6E2222);
+        Gfx.box(g, lx + 3, y + 6, 3, 3, blink ? 0xFFFFD0D0 : 0xFF9A5A5A);
+        g.drawString(f, "LIVE", lx + 8, y + 4, 0xFFFFFFFF, true);
         String count = String.valueOf(all.size());
         int cw = Math.max(26, f.width(count) + 12);
         Gfx.rbox(g, x + w - cw - 5, y + 3, cw, 10, 0xFF0B2F36);
@@ -82,12 +86,17 @@ public final class Hud {
         boolean urgent = secs <= 10;
         int tcol = urgent ? Gfx.mix(Gfx.WHITE, Gfx.RED, Gfx.pulse(gw.uiTicks, 0.5)) : Gfx.WHITE;
         String clock = Gfx.clock(secs);
-        Gfx.big(g, f, clock, x + 8, y + 21, 2.5f, tcol, 0xAA000000);
+        Gfx.rbox(g, x + 5, y + 19, 80, 24, 0xFF0A121C);
+        Gfx.routline(g, x + 5, y + 19, 80, 24, urgent ? Gfx.alpha(Gfx.RED, 0.5 + 0.5 * Gfx.pulse(gw.uiTicks, 0.5)) : 0xFF1F5560);
+        Gfx.big(g, f, clock, x + 5 + (80 - Gfx.bigWidth(f, clock, 2.5f)) / 2, y + 23, 2.5f, tcol, 0xAA000000);
 
         // join hint
         int hx = x + 92;
         Gfx.text(g, f, "Type in chat:", hx, y + 22, Gfx.GRAY);
-        Gfx.shadow(g, f, "!join <username>", hx, y + 33, Gfx.MAGENTA);
+        String joinHint = "!join <username>";
+        Gfx.rbox(g, hx - 4, y + 31, f.width(joinHint) + 8, 12, 0xFF1E1230);
+        Gfx.routline(g, hx - 4, y + 31, f.width(joinHint) + 8, 12, Gfx.alpha(Gfx.MAGENTA, 0.7));
+        Gfx.shadow(g, f, joinHint, hx, y + 33, Gfx.MAGENTA);
 
         // prize pill
         String prize = gw.cfg.prize.isBlank() ? "mystery prize" : gw.cfg.prize;
@@ -95,7 +104,10 @@ public final class Hud {
         int pw = Math.min(w - 52, f.width(prize) + 10);
         Gfx.rbox(g, x + 38, y + 44, pw, 12, 0xFF0B2F36);
         Gfx.routline(g, x + 38, y + 44, pw, 12, Gfx.alpha(Gfx.CYAN, 0.6));
-        Gfx.text(g, f, prize, x + 43, y + 46, Gfx.CYAN);
+        Gfx.text(g, f, prize, x + 43, y + 46, Gfx.GOLD);
+        Gfx.box(g, x + 2, y + 49, 3, 3, Gfx.GOLD);
+        Gfx.box(g, x + 3, y + 47, 1, 7, Gfx.GOLD);
+        Gfx.box(g, x + 1, y + 50, 5, 1, Gfx.GOLD);
 
         // progress bar
         int bx = x + 8;
@@ -123,6 +135,7 @@ public final class Hud {
             long age = now - e.joinedAt;
             if (stripe++ % 2 == 0) g.fill(x + 4, ry - 1, x + w - 4, ry + 12, 0x14FFFFFF);
             if (age < 1200) g.fill(x + 4, ry - 1, x + w - 4, ry + 12, Gfx.alpha(Gfx.CYAN, 0.28 * (1 - age / 1200.0)));
+            g.fill(x + 4, ry - 1, x + 6, ry + 12, e.body);
             Gfx.rbox(g, x + 8, ry, 9, 10, mixDark(e.body));
             Gfx.rbox(g, x + 9, ry + 1, 7, 8, e.body);
             g.fill(x + 11, ry + 3, x + 12, ry + 4, 0xFF10141C);
@@ -137,7 +150,7 @@ public final class Hud {
     }
 
     /** Little glowing corner brackets. */
-    static void corners(GuiGraphics g, int x, int y, int w, int h, int color) {
+    public static void corners(GuiGraphics g, int x, int y, int w, int h, int color) {
         int l = 6;
         g.fill(x, y, x + l, y + 1, color);
         g.fill(x, y, x + 1, y + l, color);

@@ -12,6 +12,8 @@ public final class SpleefSim extends EliminationSim {
     private static final int ROWS = 9;
 
     private final boolean[][] gone = new boolean[ROWS][COLS];
+    /** Ticks until a cracked tile breaks (0 = intact). */
+    private final int[][] crack = new int[ROWS][COLS];
     private int missing;
 
     public SpleefSim(List<Entry> entries, int seconds, int winners) {
@@ -39,12 +41,20 @@ public final class SpleefSim extends EliminationSim {
     protected void move() {
         int target = (int) (COLS * ROWS * 0.8 * progress());
         int guard = 0;
-        while (missing < target && guard++ < 200) {
+        int pending = 0;
+        for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) if (crack[r][c] > 0) pending++;
+        while (missing + pending < target && guard++ < 200) {
+            pending++;
             int r = rnd.nextInt(ROWS);
             int c = rnd.nextInt(COLS);
-            if (!gone[r][c]) {
-                gone[r][c] = true;
-                missing++;
+            if (!gone[r][c] && crack[r][c] == 0) crack[r][c] = 14;
+        }
+        for (int r = 0; r < ROWS; r++) {
+            for (int c = 0; c < COLS; c++) {
+                if (crack[r][c] > 0 && --crack[r][c] == 0 && !gone[r][c]) {
+                    gone[r][c] = true;
+                    missing++;
+                }
             }
         }
         for (Actor a : alive) {
@@ -98,6 +108,14 @@ public final class SpleefSim extends EliminationSim {
                 g.fill(x1, y1, x2, y2, alt ? 0xFFEAF4FA : 0xFFDCEAF3);
                 g.fill(x1, y2 - 2, x2, y2, 0xFFA9C3D3);
                 g.fill(x1, y1, x2, y1 + 1, 0xFFFFFFFF);
+                if (crack[r][c] > 0) {
+                    int mx = (x1 + x2) / 2;
+                    int my = (y1 + y2) / 2;
+                    int shake = crack[r][c] % 2;
+                    g.fill(mx - 4, my - 1 + shake, mx + 1, my + 1 + shake, 0xFF5B7A8C);
+                    g.fill(mx, my, mx + 4, my + 2, 0xFF5B7A8C);
+                    g.fill(mx - 1, my - 4, mx + 1, my, 0xFF5B7A8C);
+                }
             }
         }
     }

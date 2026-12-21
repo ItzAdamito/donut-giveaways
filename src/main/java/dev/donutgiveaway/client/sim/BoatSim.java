@@ -59,13 +59,24 @@ public final class BoatSim extends Sim {
             speed *= 1 + 1.2 * Math.max(0, front - a.x);
             if (a.ty > 0) speed *= 2.4;
             if (a.score > 0) speed *= 0.35;
-            a.x += speed;
+            // slipstream: sitting right behind someone gives a free speed-up
+            for (Actor o : racers) {
+                double gap = o.x - a.x;
+                if (o != a && gap > 0.005 && gap < 0.06 && Math.abs(o.y - a.y) < (racers.size() > 10 ? 0.05 : 0.2)) {
+                    speed *= 1.18;
+                    break;
+                }
+            }
+            // acceleration: speed changes gradually, so boosts ramp up and fade out
+            a.vx += (speed - a.vx) * 0.14;
+            a.x += a.vx;
             if (a.x >= 1) {
                 a.x = 1;
                 finished.add(a);
                 feed(a.e.name + " finished #" + finished.size());
             }
         }
+        if (racers.size() > 10) spreadLanes();
         if (tick % 4 == 0) {
             Actor before = leaders.get(0);
             leaders.sort((p, q) -> Double.compare(q.x, p.x));
@@ -83,6 +94,20 @@ public final class BoatSim extends Sim {
             rest.sort((p, q) -> Double.compare(q.x, p.x));
             for (Actor a : rest) ranking.add(a.e);
             done = true;
+        }
+    }
+
+    /** With many racers, neighbours drift apart sideways so they don't stack on top of each other. */
+    private void spreadLanes() {
+        for (Actor a : racers) {
+            if (a.x >= 1) continue;
+            for (Actor b : racers) {
+                if (b == a || b.x >= 1) continue;
+                if (Math.abs(b.x - a.x) < 0.03 && Math.abs(b.y - a.y) < 0.05) {
+                    a.y += a.y >= b.y ? 0.004 : -0.004;
+                }
+            }
+            a.y = Math.max(0.02, Math.min(0.98, a.y));
         }
     }
 

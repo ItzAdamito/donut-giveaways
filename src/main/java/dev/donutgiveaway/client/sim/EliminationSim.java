@@ -64,6 +64,84 @@ abstract class EliminationSim extends Sim {
 
     protected void onOut(Actor a) {}
 
+    /** Whether players push each other apart. Off for games with fixed formations. */
+    protected boolean separates() {
+        return true;
+    }
+
+    /** Minimum distance between two players in unit space. */
+    protected double sepRadius() {
+        return 0.05;
+    }
+
+    /** Shoves a player; the push fades out over a few ticks. */
+    protected final void impulse(Actor a, double dx, double dy) {
+        a.vx += dx;
+        a.vy += dy;
+    }
+
+    private void physics() {
+        for (Actor a : alive) {
+            a.x += a.vx;
+            a.y += a.vy;
+            a.vx *= 0.82;
+            a.vy *= 0.82;
+        }
+        if (separates() && alive.size() > 1) separate();
+        double lim = 0.97;
+        for (Actor a : alive) {
+            if (rectMode()) {
+                a.x = Math.max(-lim, Math.min(lim, a.x));
+                a.y = Math.max(-lim, Math.min(lim, a.y));
+            } else {
+                double d = Math.hypot(a.x, a.y);
+                if (d > lim) {
+                    a.x *= lim / d;
+                    a.y *= lim / d;
+                }
+            }
+        }
+    }
+
+    /** Soft collisions: close players are pushed apart. Uses a grid so it stays cheap with hundreds of players. */
+    private void separate() {
+        double r = sepRadius();
+        double cell = r * 1.5;
+        java.util.Map<Long, List<Actor>> grid = new java.util.HashMap<>();
+        for (Actor a : alive) {
+            long key = ((long) Math.floor(a.x / cell) << 32) ^ (((long) Math.floor(a.y / cell)) & 0xffffffffL);
+            grid.computeIfAbsent(key, k -> new ArrayList<>()).add(a);
+        }
+        for (Actor a : alive) {
+            int cxg = (int) Math.floor(a.x / cell);
+            int cyg = (int) Math.floor(a.y / cell);
+            for (int gx = cxg - 1; gx <= cxg + 1; gx++) {
+                for (int gy = cyg - 1; gy <= cyg + 1; gy++) {
+                    List<Actor> bucket = grid.get(((long) gx << 32) ^ (gy & 0xffffffffL));
+                    if (bucket == null) continue;
+                    for (Actor b : bucket) {
+                        if (b == a || System.identityHashCode(b) < System.identityHashCode(a)) continue;
+                        double dx = b.x - a.x;
+                        double dy = b.y - a.y;
+                        double d2 = dx * dx + dy * dy;
+                        if (d2 >= r * r) continue;
+                        double d = Math.sqrt(d2);
+                        if (d < 1e-6) {
+                            dx = rnd.nextDouble() - 0.5;
+                            dy = rnd.nextDouble() - 0.5;
+                            d = Math.hypot(dx, dy);
+                        }
+                        double push = (r - d) * 0.35 / d;
+                        a.x -= dx * push;
+                        a.y -= dy * push;
+                        b.x += dx * push;
+                        b.y += dy * push;
+                    }
+                }
+            }
+        }
+    }
+
     protected boolean rectMode() {
         return false;
     }
@@ -93,6 +171,7 @@ abstract class EliminationSim extends Sim {
             a.py = a.y;
         }
         move();
+        physics();
         int target = (int) Math.max(1, Math.round(Math.pow(actors.size(), 1.0 - progress())));
         int guard = 0;
         while (alive.size() > target && alive.size() > 1 && guard++ < 60) {
@@ -108,6 +187,17 @@ abstract class EliminationSim extends Sim {
         alive.remove(v);
         out.add(v);
         ghosts.add(new Ghost(v));
+        // everyone close by gets shoved away from the spot
+        for (Actor o : alive) {
+            double dx = o.x - v.x;
+            double dy = o.y - v.y;
+            double d = Math.hypot(dx, dy);
+            if (d < 0.22 && d > 1e-6) {
+                double k = (0.22 - d) * 0.12 / d;
+                o.vx += dx * k;
+                o.vy += dy * k;
+            }
+        }
         feed(v.e.name + " " + verb());
         onOut(v);
     }

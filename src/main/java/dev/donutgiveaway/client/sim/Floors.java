@@ -4,10 +4,10 @@ import dev.donutgiveaway.client.Gfx;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** The background of each game. All methods draw into the rectangle (x, y, w, h); a = fade-in opacity. */
-final class Floors {
+public final class Floors {
     private Floors() {}
 
-    static int hash(int x, int y) {
+    public static int hash(int x, int y) {
         int n = x * 73856093 ^ y * 19349663;
         n ^= n >>> 13;
         n *= 0x5bd1e995;
@@ -15,7 +15,7 @@ final class Floors {
         return n & 0xFF;
     }
 
-    static void checker(GuiGraphics g, int x, int y, int w, int h, int size, int c1, int c2, double a) {
+    public static void checker(GuiGraphics g, int x, int y, int w, int h, int size, int c1, int c2, double a) {
         for (int ty = 0; ty < h; ty += size) {
             for (int tx = 0; tx < w; tx += size) {
                 boolean even = ((tx / size) + (ty / size)) % 2 == 0;
@@ -25,7 +25,7 @@ final class Floors {
     }
 
     /** Wooden floor boards. */
-    static void planks(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void planks(GuiGraphics g, int x, int y, int w, int h, double a) {
         int row = 0;
         for (int ty = 0; ty < h; ty += 14, row++) {
             g.fill(x, y + ty, x + w, y + ty + 14, Gfx.alpha(row % 2 == 0 ? 0xFF5A3A1F : 0xFF52341B, a));
@@ -37,7 +37,7 @@ final class Floors {
     }
 
     /** Mown grass with light and dark stripes. */
-    static void grass(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void grass(GuiGraphics g, int x, int y, int w, int h, double a) {
         for (int tx = 0; tx < w; tx += 36) {
             g.fill(x + tx, y, x + tx + 36, y + h, Gfx.alpha((tx / 36) % 2 == 0 ? 0xFF2F7D32 : 0xFF286B2B, a));
         }
@@ -48,7 +48,7 @@ final class Floors {
         }
     }
 
-    static void water(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
+    public static void water(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF1F78C2, a), Gfx.alpha(0xFF0C3A6E, a));
         int row = 0;
         for (int ty = 6; ty < h; ty += 14, row++) {
@@ -60,7 +60,7 @@ final class Floors {
         }
     }
 
-    static void sky(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
+    public static void sky(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF4FA8F0, a), Gfx.alpha(0xFFBFE6FF, a));
         for (int i = 0; i < 7; i++) {
             int span = w + 120;
@@ -73,7 +73,7 @@ final class Floors {
         }
     }
 
-    static void sand(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void sand(GuiGraphics g, int x, int y, int w, int h, double a) {
         g.fill(x, y, x + w, y + h, Gfx.alpha(0xFFC9A66B, a));
         for (int ty = 0; ty < h; ty += 6) {
             for (int tx = 0; tx < w; tx += 6) {
@@ -85,7 +85,7 @@ final class Floors {
     }
 
     /** A dark void with twinkling stars. */
-    static void voidBg(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
+    public static void voidBg(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF1A0E36, a), Gfx.alpha(0xFF05030F, a));
         for (int i = 0; i < 70; i++) {
             if ((t / 6 + i) % 5 == 0) continue;
@@ -95,7 +95,7 @@ final class Floors {
         }
     }
 
-    static void carpet(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void carpet(GuiGraphics g, int x, int y, int w, int h, double a) {
         checker(g, x, y, w, h, 24, 0xFF5E1520, 0xFF6A1A27, a);
         for (int ty = 0; ty < h; ty += 24) {
             for (int tx = 0; tx < w; tx += 24) {
@@ -105,7 +105,7 @@ final class Floors {
     }
 
     /** Yellow Backrooms wallpaper with fluorescent light panels. */
-    static void wallpaper(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void wallpaper(GuiGraphics g, int x, int y, int w, int h, double a) {
         g.fill(x, y, x + w, y + h, Gfx.alpha(0xFFB59B3A, a));
         for (int tx = 0; tx < w; tx += 20) g.fill(x + tx, y, x + tx + 10, y + h, Gfx.alpha(0xFFA98F30, a));
         for (int ty = 20; ty < h; ty += 70) {
@@ -116,7 +116,7 @@ final class Floors {
         }
     }
 
-    static void stone(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void stone(GuiGraphics g, int x, int y, int w, int h, double a) {
         for (int ty = 0; ty < h; ty += 24) {
             for (int tx = 0; tx < w; tx += 24) {
                 int v = 0x38 + hash(tx, ty) % 14;
@@ -129,7 +129,7 @@ final class Floors {
     }
 
     /** Industrial grating with hazard stripes along the top and bottom. */
-    static void metal(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void metal(GuiGraphics g, int x, int y, int w, int h, double a) {
         checker(g, x, y, w, h, 20, 0xFF1E232B, 0xFF232932, a);
         for (int tx = 0; tx < w; tx += 16) {
             int c = (tx / 16) % 2 == 0 ? 0xFFE0B020 : 0xFF14161A;
@@ -139,7 +139,7 @@ final class Floors {
     }
 
     /** A night graveyard with a moon and grass tufts. */
-    static void graveyard(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void graveyard(GuiGraphics g, int x, int y, int w, int h, double a) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF0B1620, a), Gfx.alpha(0xFF173320, a));
         int mx = x + w - 70;
         int my = y + 42;
@@ -156,7 +156,7 @@ final class Floors {
     }
 
     /** A casino stage with colourful chaser lights and spotlight beams. */
-    static void casino(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
+    public static void casino(GuiGraphics g, int x, int y, int w, int h, double a, int t) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF24104A, a), Gfx.alpha(0xFF0A0F2E, a));
         for (int i = 0; i < 6; i++) {
             int bx = x + w * (2 * i + 1) / 12;
@@ -172,12 +172,35 @@ final class Floors {
         }
     }
 
-    static void cave(GuiGraphics g, int x, int y, int w, int h, double a) {
+    public static void cave(GuiGraphics g, int x, int y, int w, int h, double a) {
         g.fillGradient(x, y, x + w, y + h, Gfx.alpha(0xFF23232C, a), Gfx.alpha(0xFF0C0C11, a));
         for (int ty = 0; ty < h; ty += 8) {
             for (int tx = 0; tx < w; tx += 8) {
                 if (hash(tx, ty) < 28) g.fill(x + tx, y + ty, x + tx + 3, y + ty + 3, Gfx.alpha(0xFF3A3A46, a));
             }
         }
+    }
+
+    /** A small preview of a game's background, picked by Mode ordinal. Clipped to its own rectangle. */
+    public static void preview(GuiGraphics g, int mode, int x, int y, int w, int h, int t) {
+        g.enableScissor(x, y, x + w, y + h);
+        switch (mode) {
+            case 0 -> casino(g, x, y, w, h, 1.0, t);
+            case 1, 11 -> water(g, x, y, w, h, 1.0, t);
+            case 2 -> stone(g, x, y, w, h, 1.0);
+            case 3, 17 -> planks(g, x, y, w, h, 1.0);
+            case 4 -> metal(g, x, y, w, h, 1.0);
+            case 5, 13 -> grass(g, x, y, w, h, 1.0);
+            case 6 -> wallpaper(g, x, y, w, h, 1.0);
+            case 7 -> graveyard(g, x, y, w, h, 1.0);
+            case 8 -> sand(g, x, y, w, h, 1.0);
+            case 9 -> voidBg(g, x, y, w, h, 1.0, t);
+            case 10 -> carpet(g, x, y, w, h, 1.0);
+            case 12, 14 -> sky(g, x, y, w, h, 1.0, t);
+            case 15, 18 -> cave(g, x, y, w, h, 1.0);
+            case 16 -> checker(g, x, y, w, h, 14, 0xFF8FA3AF, 0xFF9FB2BD, 1.0);
+            default -> checker(g, x, y, w, h, 16, 0xFF0F1A2A, 0xFF121F31, 1.0);
+        }
+        g.disableScissor();
     }
 }

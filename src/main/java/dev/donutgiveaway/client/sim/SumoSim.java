@@ -23,8 +23,20 @@ public final class SumoSim extends EliminationSim {
     }
 
     @Override
+    protected double sepRadius() {
+        return 0.07;
+    }
+
+    @Override
     protected void move() {
         double lim = platform() * 0.9;
+        // charge at the nearest rival now and then
+        for (Actor a : alive) {
+            if (rnd.nextDouble() < 0.04) {
+                Actor t = nearest(a, alive);
+                if (t != null) impulse(a, (t.x - a.x) * 0.15, (t.y - a.y) * 0.15);
+            }
+        }
         for (Actor a : alive) {
             a.x += (rnd.nextDouble() - 0.5) * 0.05;
             a.y += (rnd.nextDouble() - 0.5) * 0.05;

@@ -80,4 +80,9 @@ public final class ChairsSim extends EliminationSim {
     public void floor(GuiGraphics g, int x, int y, int w, int h, double a) {
         Floors.carpet(g, x, y, w, h, a);
     }
+
+    @Override
+    protected boolean separates() {
+        return false;
+    }
 }

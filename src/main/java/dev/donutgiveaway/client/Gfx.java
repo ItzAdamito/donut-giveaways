@@ -161,13 +161,55 @@ public final class Gfx {
         int face = mix(top, bottom, 0.5);
         if (hover) face = mix(face, WHITE, 0.18);
         g.fill(x, y, x + w, y + h, 0xFF000000);
-        bevel(g, x + 1, y + 1, w - 2, h - 2, face, mix(face, WHITE, 0.4), mix(face, 0xFF000000, 0.5));
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, mix(face, 0xFF000000, 0.5));
+        g.fill(x + 1, y + 1, x + w - 2, y + h - 2, mix(face, WHITE, 0.45));
+        g.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, mix(face, WHITE, 0.14), mix(face, 0xFF000000, 0.16));
+    }
+
+    /** A 9x9 pixel donut with pink frosting and sprinkles. */
+    public static void donut(GuiGraphics g, int x, int y, int s) {
+        String[] m = {
+                "..XXXXX..",
+                ".XXXXXXX.",
+                "XXXXXXXXX",
+                "XXXX.XXXX",
+                "XXX...XXX",
+                "XXXX.XXXX",
+                "XXXXXXXXX",
+                ".XXXXXXX.",
+                "..XXXXX.."};
+        int[] sprinkle = {0xFFFFFFFF, 0xFF2FE6E6, 0xFFFFD54A, 0xFF7B61FF};
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (m[r].charAt(c) != 'X') continue;
+                boolean inner = r > 0 && c > 0 && r < 8 && c < 8
+                        && m[r - 1].charAt(c) == 'X' && m[r + 1].charAt(c) == 'X'
+                        && m[r].charAt(c - 1) == 'X' && m[r].charAt(c + 1) == 'X';
+                int col = inner ? 0xFFFF7EB6 : 0xFFD9A066;
+                if (inner && (c * 7 + r * 3) % 5 == 0) col = sprinkle[(c + r) % 4];
+                g.fill(x + c * s, y + r * s, x + (c + 1) * s, y + (r + 1) * s, col);
+            }
+        }
+    }
+
+    /** A cyan accent bar followed by an uppercase section label. */
+    public static void section(GuiGraphics g, Font f, String label, int x, int y) {
+        g.fill(x, y - 1, x + 2, y + 8, CYAN);
+        g.fill(x + 2, y - 1, x + 3, y + 8, CYAN_DARK);
+        g.drawString(f, label, x + 6, y, CYAN, true);
+    }
+
+    /** A soft darker card with a thin border, used to group controls. */
+    public static void card(GuiGraphics g, int x, int y, int w, int h) {
+        rbox(g, x, y, w, h, 0x40000000);
+        routline(g, x, y, w, h, 0xFF16303A);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x0DFFFFFF);
     }
 
     // ───────────── text ─────────────
 
     public static void text(GuiGraphics g, Font f, String s, int x, int y, int color) {
-        g.drawString(f, s, x, y, color, false);
+        g.drawString(f, s, x, y, color, true);
     }
 
     public static void shadow(GuiGraphics g, Font f, String s, int x, int y, int color) {
@@ -175,7 +217,7 @@ public final class Gfx {
     }
 
     public static void right(GuiGraphics g, Font f, String s, int rightX, int y, int color) {
-        g.drawString(f, s, rightX - f.width(s), y, color, false);
+        g.drawString(f, s, rightX - f.width(s), y, color, true);
     }
 
     public static void center(GuiGraphics g, Font f, String s, int cx, int y, int color) {

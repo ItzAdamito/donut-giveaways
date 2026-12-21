@@ -4,6 +4,7 @@ import dev.donutgiveaway.client.Config;
 import dev.donutgiveaway.client.Gfx;
 import dev.donutgiveaway.client.Giveaway;
 import dev.donutgiveaway.client.Mode;
+import dev.donutgiveaway.client.sim.Floors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -81,8 +82,11 @@ public final class GamePickerScreen extends Screen {
             boolean hover = Gfx.in(mx, my, x, y, CW, CH);
             Gfx.button(g, x, y, CW, CH, hover,
                     sel ? 0xFF4BEFF7 : 0xFF2A3E55, sel ? 0xFF17B7C8 : 0xFF1B2B40);
+            Floors.preview(g, i, x + 2, y + 2, CW - 4, CH - 4, Giveaway.get().uiTicks);
+            g.fillGradient(x + 2, y + 2, x + CW - 2, y + CH - 2, hover ? 0x55000000 : 0x99000000, hover ? 0x77000000 : 0xBB000000);
+            if (sel) Gfx.outline(g, x, y, CW, CH, Gfx.CYAN);
             Gfx.center(g, font, (sel ? "> " : "") + modes[i].display, x + CW / 2, y + 4,
-                    sel ? 0xFF04161C : Gfx.WHITE);
+                    sel ? Gfx.CYAN : Gfx.WHITE);
         }
     }
 
